@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Vibe — Search</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon/favicon-32x32.png">
+    <link rel="icon" type="image/svg+xml" href="favicon/favicon.svg">
+    <link rel="apple-touch-icon" sizes="192x192" href="favicon/favicon-192x192.png">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+        rel="stylesheet" />
+
+    <link rel="stylesheet" href="css/style.css" />
+</head>
+
+<body>
+    <nav class="left-nav" id="left-nav"></nav>
+
+    <div class="app-body">
+        <div style="max-width:560px;margin:0 auto;padding:24px 16px;">
+            <h2 style="font-size:20px;font-weight:700;margin-bottom:16px;">Search people</h2>
+
+            <div style="display:flex;gap:8px;margin-bottom:24px;">
+                <input id="search-input" type="text" placeholder="Search by username…"
+                    style="flex:1;border:1px solid var(--border);border-radius:10px;padding:10px 14px;font-size:14px;font-family:var(--font);background:var(--input-bg);color:var(--text);outline:none;" />
+                <button class="btn-blue" onclick="doSearch()">Search</button>
+            </div>
+
+            <div id="search-results"></div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            requireAuth();
+            buildNav('search');
+            document.getElementById('search-input').addEventListener('keydown', e => {
+                if (e.key === 'Enter') doSearch();
+            });
+        });
+
+        async function doSearch() {
+            const q = document.getElementById('search-input').value.trim();
+            const container = document.getElementById('search-results');
+            if (!q) { container.innerHTML = ''; return; }
+
+            container.innerHTML = '<div class="loader"><div class="spinner"></div></div>';
+            try {
+                const users = await Users.search(q);
+                if (!users.length) {
+                    container.innerHTML = '<div class="empty-state"><p>No users found for "' + escapeHtml(q) + '".</p></div>';
+                    return;
+                }
+                container.innerHTML = users.map(u => `
+          <div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border2);">
+            <a href="profile.html?id=${u.id}">${avatarHtml(u, 'avatar-md')}</a>
+            <div style="flex:1;">
+              <a href="profile.html?id=${u.id}" style="font-weight:600;font-size:14px;color:var(--text);">
+                ${escapeHtml(u.username)}
+              </a>
+            </div>
+            <button class="${u.is_following ? 'btn-gray' : 'btn-blue'}"
+                    style="font-size:13px;padding:6px 16px;"
+                    onclick="toggleFollow(${u.id}, this, ${u.is_following})">
+              ${u.is_following ? 'Following' : 'Follow'}
+            </button>
+          </div>`).join('');
+            } catch (err) {
+                container.innerHTML = `<div class="alert alert-error">${err.message}</div>`;
+            }
+        }
+
+        async function toggleFollow(id, btn, isFollowing) {
+            btn.disabled = true;
+            try {
+                const data = isFollowing ? await Users.unfollow(id) : await Users.follow(id);
+                isFollowing = data.is_following;
+                btn.textContent = isFollowing ? 'Following' : 'Follow';
+                btn.className = isFollowing ? 'btn-gray' : 'btn-blue';
+                btn.onclick = () => toggleFollow(id, btn, isFollowing);
+            } catch (err) { alert(err.message); }
+            finally { btn.disabled = false; }
+        }
+    </script>
+</body>
+
+</html>

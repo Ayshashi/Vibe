@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vibe — Post</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon/favicon-32x32.png">
+  <link rel="icon" type="image/svg+xml" href="favicon/favicon.svg">
+  <link rel="apple-touch-icon" sizes="192x192" href="favicon/favicon-192x192.png">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    @keyframes modalSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(24px) scale(0.97);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    #delete-modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      z-index: 10000;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+    }
+
+    #delete-modal-overlay.open {
+      display: flex;
+    }
+
+    .delete-modal {
+      background: var(--card);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 380px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+      overflow: hidden;
+      animation: modalSlideUp 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .delete-modal-header {
+      padding: 18px 20px 14px;
+      border-bottom: 1px solid var(--border2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .delete-modal-header h3 {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .delete-modal-close {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--muted);
+      padding: 4px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .delete-modal-close:hover {
+      background: var(--hover-bg);
+      color: var(--text);
+    }
+
+    .delete-modal-body {
+      padding: 20px 20px 8px;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .delete-modal-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: rgba(239, 68, 68, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .delete-modal-actions {
+      display: flex;
+      gap: 10px;
+      padding: 16px 20px 20px;
+    }
+
+    .delete-modal-actions .btn-gray {
+      flex: 1;
+    }
+
+    .btn-red {
+      flex: 2;
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      font-family: var(--font);
+      background: var(--red);
+      color: #fff;
+      transition: opacity 0.15s;
+    }
+
+    .btn-red:hover {
+      opacity: 0.85;
+    }
+
+    /* Trash icon buttons */
+    .btn-icon-delete {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--muted);
+      padding: 4px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: color 0.15s, background 0.15s;
+    }
+
+    .btn-icon-delete:hover {
+      color: var(--red);
+      background: rgba(239, 68, 68, 0.08);
+    }
+
+    .btn-icon-delete svg {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .comment-del-icon {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--muted);
+      padding: 2px 4px;
+      border-radius: 4px;
+      display: inline-flex;
+      align-items: center;
+      transition: color 0.15s;
+    }
+
+    .comment-del-icon:hover {
+      color: var(--red);
+    }
+
+    .comment-del-icon svg {
+      width: 13px;
+      height: 13px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+  </style>
+</head>
+
+<body>
+
+  <nav class="left-nav" id="left-nav"></nav>
+
+  <div class="app-body">
+    <div style="max-width:640px;margin:0 auto;padding:24px 16px 48px;">
+
+      <div id="post-loader" class="loader">
+        <div class="spinner"></div>
+      </div>
+
+      <!-- Post detail card -->
+      <div id="post-detail" style="display:none;margin-bottom:20px;" class="post-card"></div>
+
+      <!-- Comments section -->
+      <div id="comments-wrap" style="display:none;margin-top:16px;" class="comments-section">
+        <div style="padding:14px 14px 10px;font-size:14px;font-weight:600;border-bottom:1px solid var(--border2);"
+          id="comments-title">Comments</div>
+        <div id="comments-list"></div>
+
+        <!-- Add comment -->
+        <div class="add-comment-bar">
+          <div class="avatar avatar-sm" id="comment-avatar">?</div>
+          <textarea id="comment-input" placeholder="Add a comment..." rows="1"
+            oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'"></textarea>
+          <button class="btn-text" id="submit-comment" style="flex-shrink:0;">Post</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Delete Confirmation Modal ───────────────────────────── -->
+  <div id="delete-modal-overlay">
+    <div class="delete-modal">
+      <div class="delete-modal-header">
+        <h3 id="delete-modal-title">Delete this?</h3>
+        <button class="delete-modal-close" id="delete-close-btn" aria-label="Close">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"
+            stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+      <div class="delete-modal-body">
+        <div class="delete-modal-icon">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="var(--red)" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="3 6 5 6 21 6" />
+            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+            <path d="M10 11v6" />
+            <path d="M14 11v6" />
+            <path d="M9 6V4h6v2" />
+          </svg>
+        </div>
+        <div>
+          <p id="delete-modal-desc" style="margin:0 0 4px;font-size:14px;font-weight:600;color:var(--text);">This action
+            can't be undone.</p>
+          <p style="margin:0;font-size:13px;color:var(--muted);line-height:1.5;">Once deleted, this won't be visible to
+            anyone on Vibe.</p>
+        </div>
+      </div>
+      <div class="delete-modal-actions">
+        <button class="btn-gray" id="delete-cancel-btn">Cancel</button>
+        <button class="btn-red" id="delete-confirm-btn">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/post.js"></script>
+</body>
+
+</html>

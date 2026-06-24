@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vibe — Profile</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon/favicon-32x32.png">
+  <link rel="icon" type="image/svg+xml" href="favicon/favicon.svg">
+  <link rel="apple-touch-icon" sizes="192x192" href="favicon/favicon-192x192.png">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+
+<body>
+
+  <nav class="left-nav" id="left-nav"></nav>
+
+  <div class="app-body">
+    <div style="max-width:860px;margin:0 auto;padding:24px 16px;">
+
+      <div id="profile-loader" class="loader">
+        <div class="spinner"></div>
+      </div>
+
+      <div id="profile-header" class="profile-header" style="display:none;">
+        <div class="profile-top">
+          <div class="avatar-upload-wrap" id="avatar-upload-wrap">
+            <div class="avatar avatar-xl" id="p-avatar"></div>
+            <label class="avatar-upload-overlay" id="avatar-upload-overlay" style="display:none;"
+              for="avatar-upload-input">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                <circle cx="12" cy="13" r="4" />
+              </svg>
+            </label>
+            <input type="file" id="avatar-upload-input" accept="image/*" style="display:none;" />
+          </div>
+          <div class="profile-info">
+            <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px;">
+              <h2 id="p-username"></h2>
+              <div id="p-action"></div>
+              <button id="p-settings" class="btn-blue" style="display:none;">Edit profile</button>
+            </div>
+            <div class="profile-stats">
+              <div><span class="pstat-num" id="p-posts">0</span> <span class="pstat-label">posts</span></div>
+              <div style="cursor:pointer;"
+                onclick="showFollowListModal('Followers', () => Users.getFollowers(currentProfileId))">
+                <span class="pstat-num" id="p-followers">0</span> <span class="pstat-label">followers</span>
+              </div>
+              <div style="cursor:pointer;"
+                onclick="showFollowListModal('Following', () => Users.getFollowing(currentProfileId))">
+                <span class="pstat-num" id="p-following">0</span> <span class="pstat-label">following</span>
+              </div>
+            </div>
+            <div class="profile-bio" id="p-bio"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Edit bio panel (own profile only) -->
+      <div id="edit-panel"
+        style="display:none;background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:20px;">
+        <p style="font-size:14px;font-weight:600;margin-bottom:10px;">Edit profile</p>
+        <!-- Change photo row -->
+        <div
+          style="display:flex;align-items:center;gap:14px;margin-bottom:18px;padding-bottom:16px;border-bottom:1px solid var(--border2);">
+          <div class="avatar avatar-md" id="edit-panel-avatar"></div>
+          <label for="avatar-upload-input" style="font-size:13px;font-weight:600;color:var(--blue);cursor:pointer;">
+            Change profile photo
+          </label>
+        </div>
+        <div id="edit-panel-error"></div>
+        <label
+          style="font-size:12px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px;">Username</label>
+        <input id="username-input" type="text"
+          style="width:100%;border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-size:14px;font-family:var(--font);outline:none;margin-bottom:14px;background:var(--input-bg);color:var(--text);" />
+        <label style="font-size:12px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px;">Bio</label>
+        <input id="bio-input" type="text"
+          style="width:100%;border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-size:14px;font-family:var(--font);outline:none;margin-bottom:14px;background:var(--input-bg);color:var(--text);"
+          placeholder="Write something about yourself..." />
+        <div style="display:flex;gap:8px;margin-top:10px;justify-content:flex-end;">
+          <button class="btn-gray" onclick="document.getElementById('edit-panel').style.display='none'">Cancel</button>
+          <button class="btn-blue" id="save-bio-btn">Save</button>
+        </div>
+      </div>
+
+      <!-- Posts grid -->
+      <div style="border-top:1px solid var(--border);padding-top:20px;">
+        <div style="display:flex;justify-content:center;gap:32px;margin-bottom:20px;">
+          <div
+            style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;border-top:2px solid var(--text);padding-top:14px;margin-top:-1px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="7" height="7" />
+              <rect x="14" y="3" width="7" height="7" />
+              <rect x="14" y="14" width="7" height="7" />
+              <rect x="3" y="14" width="7" height="7" />
+            </svg>
+            Posts
+          </div>
+        </div>
+        <div id="posts-grid" class="profile-grid"></div>
+        <div id="posts-loader" class="loader">
+          <div class="spinner"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+  <script src="js/api.js"></script>
+  <script src="js/profile.js"></script>
+</body>
+
+</html>

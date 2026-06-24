@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vibe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon/favicon-32x32.png">
+  <link rel="icon" type="image/svg+xml" href="favicon/favicon.svg">
+  <link rel="apple-touch-icon" sizes="192x192" href="favicon/favicon-192x192.png">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+    rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    @keyframes modalSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(24px) scale(0.97);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    #feed-delete-modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      z-index: 10000;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+    }
+
+    #feed-delete-modal-overlay.open {
+      display: flex;
+    }
+
+    .feed-delete-modal {
+      background: var(--card);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 380px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+      overflow: hidden;
+      animation: modalSlideUp 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .feed-delete-modal-header {
+      padding: 18px 20px 14px;
+      border-bottom: 1px solid var(--border2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .feed-delete-modal-header h3 {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .feed-delete-modal-close {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--muted);
+      padding: 4px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .feed-delete-modal-close:hover {
+      background: var(--hover-bg);
+      color: var(--text);
+    }
+
+    .feed-delete-modal-body {
+      padding: 20px 20px 8px;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .feed-delete-modal-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: rgba(239, 68, 68, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .feed-delete-modal-actions {
+      display: flex;
+      gap: 10px;
+      padding: 16px 20px 20px;
+    }
+
+    .feed-delete-modal-actions .btn-gray {
+      flex: 1;
+    }
+
+    .btn-red {
+      flex: 2;
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      font-family: var(--font);
+      background: var(--red);
+      color: #fff;
+      transition: opacity 0.15s;
+    }
+
+    .btn-red:hover {
+      opacity: 0.85;
+    }
+
+    /* Trash icon button on post cards */
+    .btn-icon-delete {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--muted);
+      padding: 4px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: color 0.15s, background 0.15s;
+    }
+
+    .btn-icon-delete:hover {
+      color: var(--red);
+      background: rgba(239, 68, 68, 0.08);
+    }
+
+    .btn-icon-delete svg {
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* Make post cards feel clickable */
+    .post-card {
+      transition: background 0.15s;
+    }
+
+    .post-card:hover {
+      background: var(--hover-bg, rgba(0, 0, 0, 0.02));
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Left Sidebar Nav -->
+  <nav class="left-nav" id="left-nav"></nav>
+
+  <!-- Main content -->
+  <div class="app-body">
+    <div class="page-layout">
+      <!-- Feed column -->
+      <div>
+        <!-- Stories -->
+        <div class="stories-bar" id="stories-bar"></div>
+
+        <!-- Feed tabs -->
+        <div style="display:flex;gap:8px;margin-bottom:18px;">
+          <button class="btn-gray" id="tab-all" onclick="switchTab('all')">All posts</button>
+          <button class="btn-blue" id="tab-feed" onclick="switchTab('feed')">Following</button>
+        </div>
+
+        <!-- Posts -->
+        <div id="posts-container">
+          <div class="loader">
+            <div class="spinner"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Sidebar -->
+      <!-- Right Sidebar -->
+      <div class="sidebar-col">
+        <a href="profile.html" id="sidebar-avatar-link" style="text-decoration:none;display:block;color:inherit;">
+          <div class="sidebar-profile">
+            <div class="sp-top">
+              <div class="avatar avatar-lg" id="sidebar-avatar">?</div>
+              <div>
+                <div class="sp-name" id="sidebar-name">—</div>
+                <div class="sp-handle" id="sidebar-handle">@—</div>
+              </div>
+            </div>
+            <div class="sp-stats">
+              <div class="sp-stat">
+                <div class="sp-stat-n" id="s-posts">0</div>
+                <div class="sp-stat-l">Posts</div>
+              </div>
+              <div class="sp-stat">
+                <div class="sp-stat-n" id="s-followers">0</div>
+                <div class="sp-stat-l">Followers</div>
+              </div>
+              <div class="sp-stat">
+                <div class="sp-stat-n" id="s-following">0</div>
+                <div class="sp-stat-l">Following</div>
+              </div>
+            </div>
+          </div>
+        </a>
+
+        <div class="suggestions">
+          <div class="suggest-hd"><span>Suggested</span></div>
+          <div id="suggestions-list">
+            <div class="loader" style="padding:12px;">
+              <div class="spinner"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- ── Delete Confirmation Modal ───────────────────────────── -->
+      <div id="feed-delete-modal-overlay">
+        <div class="feed-delete-modal">
+          <div class="feed-delete-modal-header">
+            <h3>Delete this post?</h3>
+            <button class="feed-delete-modal-close" id="feed-delete-close-btn" aria-label="Close">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"
+                stroke-linecap="round">
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            </button>
+          </div>
+          <div class="feed-delete-modal-body">
+            <div class="feed-delete-modal-icon">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="var(--red)" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="3 6 5 6 21 6" />
+                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                <path d="M10 11v6" />
+                <path d="M14 11v6" />
+                <path d="M9 6V4h6v2" />
+              </svg>
+            </div>
+            <div>
+              <p style="margin:0 0 4px;font-size:14px;font-weight:600;color:var(--text);">This action can't be undone.
+              </p>
+              <p style="margin:0;font-size:13px;color:var(--muted);line-height:1.5;">Once deleted, this won't be visible
+                to
+                anyone on Vibe.</p>
+            </div>
+          </div>
+          <div class="feed-delete-modal-actions">
+            <button class="btn-gray" id="feed-delete-cancel-btn">Cancel</button>
+            <button class="btn-red" id="feed-delete-confirm-btn">Delete</button>
+          </div>
+        </div>
+      </div>
+      <!-- ── Create Post Panel ───────────────────────────── -->
+      <div id="create-panel-overlay"
+        style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:5000;backdrop-filter:blur(3px);"
+        onclick="if(event.target===this)closeCreatePanel()"></div>
+
+      <div id="create-panel"
+        style="position:fixed;top:0;right:0;height:100vh;width:100%;max-width:480px;background:var(--card);z-index:5001;box-shadow:-8px 0 40px rgba(0,0,0,0.15);transform:translateX(100%);transition:transform 0.28s cubic-bezier(0.4,0,0.2,1);display:flex;flex-direction:column;">
+        <div
+          style="display:flex;align-items:center;justify-content:space-between;padding:18px 20px 14px;border-bottom:1px solid var(--border2);">
+          <h3 style="font-size:16px;font-weight:700;margin:0;">Create post</h3>
+          <button onclick="closeCreatePanel()"
+            style="background:none;border:none;cursor:pointer;color:var(--muted);width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:background 0.15s;"
+            onmouseover="this.style.background='var(--hover-bg)'" onmouseout="this.style.background='none'">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5"
+              stroke-linecap="round">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+        <div style="padding:20px;flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:14px;">
+          <div style="display:flex;gap:10px;align-items:flex-start;">
+            <div class="avatar avatar-md" id="cp-avatar"></div>
+            <textarea id="cp-content" class="create-input" placeholder="What's on your mind?" rows="3" style="flex:1;"
+              oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'"></textarea>
+          </div>
+          <div id="cp-img-preview"></div>
+          <div id="cp-error"></div>
+        </div>
+        <div
+          style="padding:14px 20px;border-top:1px solid var(--border2);display:flex;align-items:center;justify-content:space-between;">
+          <label
+            style="cursor:pointer;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--muted);">
+            <input type="file" id="cp-image-input" accept="image/*" style="display:none;"
+              onchange="cpPreviewImage(this)" />
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="2" />
+              <circle cx="8.5" cy="8.5" r="1.5" />
+              <polyline points="21 15 16 10 5 21" />
+            </svg>
+            Photo
+          </label>
+          <button class="btn-blue" id="cp-submit-btn" onclick="cpSubmit()">Share post</button>
+        </div>
+      </div>
+      <script src="js/api.js"></script>
+      <script src="js/stories.js"></script>
+      <script src="js/feed.js"></script>
+</body>
+
+</html>
