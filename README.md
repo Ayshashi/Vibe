@@ -113,7 +113,7 @@ You can log in with any of these accounts to explore the app:
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/Ayshashi/CodeAlpha-Tasks
+git clone https://github.com/Ayshashi/Vibe
 cd vibe
 ```
 
